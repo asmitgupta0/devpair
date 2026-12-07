@@ -5,6 +5,10 @@ import { useRef } from "react";
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 import socket from "../services/socket";
+import executeCode, {
+  pollExecution,
+  type ExecutionResult,
+} from "../services/execute";
 
 export default function RoomPage() {
   const location = useLocation();
@@ -61,42 +65,35 @@ export default function RoomPage() {
   const [stdin, setStdin] = useState("");
   const [output, setOutput] = useState("");
   const [executionStatus, setExecutionStatus] = useState("Idle");
-  async function executeCode() {
-    setExecutionStatus("Running");
-    setOutput("Execution integration coming next...");
-    return;
-
-    const response = await fetch("http://localhost:5000/execute", {
-      method: "POST",
-      body: JSON.stringify({
-        roomId,
+  async function handleRunCode() {
+    try {
+      setExecutionStatus("Running");
+      setOutput("");
+      const executionId = await executeCode({
+        roomId: roomId!,
         code,
-        language: lang,
+        language: lang!,
         stdin,
-      }),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-    const result = await response.json();
+      });
 
-    // polling---------------------------------------------
+      const result = await pollExecution(executionId);
 
-    const submission = await fetch(
-      `http://localhost:5000/execute/${result.executionId}`,
-      {
-        method: "GET",
-      },
-    );
-    if (!submission.ok) {
-      throw new Error(`HTTP error! Status: ${submission.status}`);
+      const finalOutput =
+        result.compile_output ||
+        result.stderr ||
+        result.stdout ||
+        result.message ||
+        "Program executed successfully with no output.";
+
+      setOutput(finalOutput);
+      setExecutionStatus(result.status.description);
+    } catch (error) {
+      console.error("Execution failed:", error);
+      setExecutionStatus("Error");
+      setOutput(
+        error instanceof Error ? error.message : "Something went wrong",
+      );
     }
-    const submissionResult = await submission.json();
-    setOutput(submissionResult.stdout);
-    setExecutionStatus("Completed");
   }
 
   useEffect(() => {
@@ -153,7 +150,9 @@ export default function RoomPage() {
         value={stdin}
         onChange={(e) => setStdin(e.target.value)}
       ></textarea>
-      <button onClick={executeCode}>Run</button>
+      <button onClick={handleRunCode} disabled={executionStatus === "Running"}>
+        {executionStatus === "Running" ? "Running..." : "Run"}
+      </button>
       <p>Status: {executionStatus}</p>
       <div>
         <h6>Output</h6>
