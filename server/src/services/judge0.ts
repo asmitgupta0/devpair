@@ -3,6 +3,7 @@ import {
   judge0LanguageIds,
   type SupportedLanguage,
 } from "../config/judge0.js";
+import { rateLimit } from "express-rate-limit";
 
 type CreateSubmissionInput = {
   code: string;
@@ -33,6 +34,9 @@ export async function createSubmission({
     throw new Error(`HTTP error! Status: ${response.status}`);
   }
   const data = await response.json();
+  if (typeof data.token !== "string" || !data.token) {
+    throw new Error("Invalid response from Judge0");
+  }
   return data.token;
 }
 
@@ -52,33 +56,6 @@ type getSubmissionInput = {
   token: string;
 };
 
-const pollingInterval = 2000;
-const maxPollingDuration = 120000;
-
-async function pollApi(
-  apiEndpoint,
-  successResponse,
-  pollingInterval,
-  maxPollingDuration,
-) {
-  const startTime = Date.now();
-  const makeRequest = async () => {
-    try {
-      const submissionResult = await getSubmission();
-      if (submissionResult.status.id <= 2) {
-        const elapsedTime = Date.now() - startTime;
-        if (elapsedTime < maxPollingDuration) {
-          setTimeout(makeRequest, pollingInterval); // Schedule next request
-        } else {
-          console.log("Maximum polling duration reached. Stopping polling.");
-        }
-      } else {
-        return data;
-      }
-    } catch (error) {}
-  };
-}
-
 export async function getSubmission({
   token,
 }: getSubmissionInput): Promise<Judge0SubmissionResult> {
@@ -91,5 +68,12 @@ export async function getSubmission({
   }
 
   const data = await response.json();
+  if (
+    !data.status ||
+    typeof data.status.id !== "number" ||
+    typeof data.status.description !== "string"
+  ) {
+    throw new Error("Invalid response from Judge0");
+  }
   return data;
 }

@@ -6,6 +6,7 @@ import roomRouter from "./routes/room.js";
 import authRouter from "./routes/auth.js";
 import executeRouter from "./routes/execute.js";
 import User from "./models/User.js";
+import { rateLimit } from "express-rate-limit";
 
 const app = express();
 

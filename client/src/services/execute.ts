@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 type ExecuteCodeInput = {
   roomId: string;
   code: string;
@@ -15,7 +16,7 @@ export default async function executeCode({
   language,
   stdin,
 }: ExecuteCodeInput): Promise<string> {
-  const response = await fetch("http://localhost:5000/execute", {
+  const response = await fetch(`${API_BASE_URL}/execute`, {
     method: "POST",
     body: JSON.stringify({
       roomId,
@@ -59,7 +60,7 @@ export async function pollExecution(
     await new Promise((resolve) => setTimeout(resolve, pollingInterval));
 
     const response = await fetch(
-      `http://localhost:5000/execute/${encodeURIComponent(executionId)}`,
+      `${API_BASE_URL}/execute/${encodeURIComponent(executionId)}`,
     );
 
     if (!response.ok) {
@@ -68,12 +69,10 @@ export async function pollExecution(
 
     const result: ExecutionResult = await response.json();
 
-    // Still waiting for Judge0
     if (result.status.id === 1 || result.status.id === 2) {
       continue;
     }
 
-    // Execution has reached a terminal status
     return result;
   }
 

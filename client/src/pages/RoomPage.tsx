@@ -5,10 +5,8 @@ import { useRef } from "react";
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 import socket from "../services/socket";
-import executeCode, {
-  pollExecution,
-  type ExecutionResult,
-} from "../services/execute";
+import executeCode, { pollExecution } from "../services/execute";
+import { API_BASE_URL } from "../config";
 
 export default function RoomPage() {
   const location = useLocation();
@@ -44,7 +42,7 @@ export default function RoomPage() {
     let room = location.state;
 
     if (!room) {
-      const res = await fetch(`http://localhost:5000/rooms/${roomId}`, {
+      const res = await fetch(`${API_BASE_URL}/rooms/${roomId}`, {
         method: "GET",
       });
       if (!res.ok) {

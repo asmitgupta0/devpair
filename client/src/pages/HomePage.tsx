@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config";
 import { useNavigate } from "react-router";
 import { useState } from "react";
 import { useEffect } from "react";
@@ -17,7 +18,7 @@ function HomePage({ handleLogout, authenticated }: HomePageProps) {
     const formData = new FormData(e.target);
     const formJson = Object.fromEntries(formData.entries());
     console.log("selected lang: ", JSON.stringify(formJson.selectedLanguage));
-    const res = await fetch("http://localhost:5000/rooms", {
+    const res = await fetch(`${API_BASE_URL}/rooms`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -35,7 +36,7 @@ function HomePage({ handleLogout, authenticated }: HomePageProps) {
   async function handleJoinRoom(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (roomId.trim() === "") return;
-    const res = await fetch(`http://localhost:5000/rooms/${roomId}`, {
+    const res = await fetch(`${API_BASE_URL}/rooms/${roomId}`, {
       method: "GET",
     });
     if (!res.ok) {
@@ -52,7 +53,7 @@ function HomePage({ handleLogout, authenticated }: HomePageProps) {
 
   const [myRooms, setMyRooms] = useState<RoomSummary[]>([]);
   async function getMyRooms() {
-    const response = await fetch("http://localhost:5000/rooms/mine", {
+    const response = await fetch(`${API_BASE_URL}/rooms/mine`, {
       credentials: "include",
     });
 

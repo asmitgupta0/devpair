@@ -1,28 +1,10 @@
 import express from "express";
 import Room from "../models/Room.js";
 import { createSubmission, getSubmission } from "../services/judge0.js";
-
 import { type SupportedLanguage, judge0LanguageIds } from "../config/judge0.js";
+import { rateLimit } from "express-rate-limit";
 
 const router = express.Router();
-
-router.get("/:executionId", async (req, res) => {
-  try {
-    const executionId = req.params.executionId;
-
-    const submissionResult = await getSubmission({
-      token: executionId,
-    });
-
-    return res.status(200).json(submissionResult);
-  } catch (error) {
-    console.error("Failed to retrieve execution result:", error);
-
-    return res.status(500).json({
-      error: "Failed to retrieve execution result",
-    });
-  }
-});
 
 type ExecuteBody = {
   roomId: string;
@@ -31,7 +13,14 @@ type ExecuteBody = {
   stdin?: string;
 };
 
-router.post("/", async (req, res) => {
+const limiter = rateLimit({
+  windowMs: 60_000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.post("/", limiter, async (req, res) => {
   const {
     roomId,
     code,
@@ -39,8 +28,11 @@ router.post("/", async (req, res) => {
     stdin = "",
   } = req.body as Partial<ExecuteBody>;
 
+  if (typeof roomId !== "string" || !roomId.trim()) {
+    return res.status(400).json({ error: "Invalid room ID" });
+  }
+
   if (
-    typeof roomId !== "string" ||
     typeof code !== "string" ||
     typeof language !== "string" ||
     !Object.hasOwn(judge0LanguageIds, language) ||
@@ -77,6 +69,24 @@ router.post("/", async (req, res) => {
 
     return res.status(500).json({
       error: "Failed to process execution request",
+    });
+  }
+});
+
+router.get("/:executionId", async (req, res) => {
+  try {
+    const executionId = req.params.executionId;
+
+    const submissionResult = await getSubmission({
+      token: executionId,
+    });
+
+    return res.status(200).json(submissionResult);
+  } catch (error) {
+    console.error("Failed to retrieve execution result:", error);
+
+    return res.status(500).json({
+      error: "Failed to retrieve execution result",
     });
   }
 });

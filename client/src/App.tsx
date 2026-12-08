@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "./config";
 import { Route, Routes } from "react-router";
 import { useState, useEffect } from "react";
 import HomePage from "./pages/HomePage";
@@ -18,7 +19,7 @@ function App() {
 
   useEffect(() => {
     async function checkAuth() {
-      const response = await fetch("http://localhost:5000/auth/me", {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
         credentials: "include",
       });
 
@@ -41,7 +42,7 @@ function App() {
   }, []);
 
   const handleLogout = async () => {
-    await fetch("http://localhost:5000/auth/logout", {
+    await fetch(`${API_BASE_URL}/auth/logout`, {
       method: "POST",
       credentials: "include",
     });
