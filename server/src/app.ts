@@ -6,6 +6,7 @@ import roomRouter from "./routes/room.js";
 import authRouter from "./routes/auth.js";
 import executeRouter from "./routes/execute.js";
 import User from "./models/User.js";
+import aiHintRouter from "./routes/aiHints.js";
 import { rateLimit } from "express-rate-limit";
 
 const app = express();
@@ -51,5 +52,6 @@ app.post("/auth/logout", (req, res) => {
 app.use("/rooms", roomRouter);
 app.use("/auth", authRouter);
 app.use("/execute", executeRouter);
+app.use("/ai/hints", aiHintRouter);
 
 export default app;
