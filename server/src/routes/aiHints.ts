@@ -12,6 +12,11 @@ const aiLimiter = rateLimit({
     error: "Too many AI hint requests. Please try again later.",
   },
 });
+type HintLevel = 1 | 2 | 3;
+
+function isHintLevel(value: unknown): value is HintLevel {
+  return value === 1 || value === 2 || value === 3;
+}
 
 router.post("/", aiLimiter, async (req, res) => {
   const { problem, code, language, hintLevel, previousHints } = req.body;
@@ -33,7 +38,7 @@ router.post("/", aiLimiter, async (req, res) => {
   ) {
     return res.status(400).json({ error: "Invalid input values or lengths" });
   }
-  if (typeof hintLevel !== "number" || ![1, 2, 3].includes(hintLevel)) {
+  if (!isHintLevel(hintLevel)) {
     return res.status(400).json({ error: "Invalid hint level" });
   }
   if (

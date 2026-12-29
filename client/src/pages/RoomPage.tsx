@@ -1,5 +1,6 @@
 import { useParams } from "react-router";
 import Editor from "../components/Editor";
+import AIHintPanel from "../components/AIHintPanel";
 import { useState } from "react";
 import { useRef } from "react";
 import { useEffect } from "react";
@@ -156,6 +157,7 @@ export default function RoomPage() {
         <h6>Output</h6>
         <pre>{output || "Output will appear here..."}</pre>
       </div>
+      <AIHintPanel code={code} language={lang ?? "java"} />
     </>
   );
 }

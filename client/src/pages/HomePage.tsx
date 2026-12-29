@@ -28,8 +28,11 @@ function HomePage({ handleLogout, authenticated }: HomePageProps) {
         language: formJson.selectedLanguage,
       }),
     });
+    console.log(`safe1: ${API_BASE_URL}`);
 
     const newRoomId = (await res.json()).roomId;
+    console.log("safe2");
+
     navigate(`/room/${newRoomId}`);
   }
 
