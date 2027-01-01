@@ -12,7 +12,7 @@ import { API_BASE_URL } from "../config";
 export default function RoomPage() {
   const location = useLocation();
   const { roomId } = useParams();
-  const [code, setCode] = useState("// type your code here");
+  const [code, setCode] = useState<string>("// type your code here");
   const [lang, setLang] = useState<string | null>(null);
 
   function handleCodeChange(value: string | undefined) {
@@ -152,7 +152,7 @@ export default function RoomPage() {
       <button onClick={handleRunCode} disabled={executionStatus === "Running"}>
         {executionStatus === "Running" ? "Running..." : "Run"}
       </button>
-      <p>Status: {executionStatus}</p>
+      <p>Execution Status: {executionStatus}</p>
       <div>
         <h6>Output</h6>
         <pre>{output || "Output will appear here..."}</pre>

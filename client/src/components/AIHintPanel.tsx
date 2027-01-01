@@ -8,7 +8,7 @@ type AIHintPanelProps = {
 type HintStatus = "idle" | "loading" | "error" | "success" | "complete";
 
 export default function AIHintPanel({ code, language }: AIHintPanelProps) {
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState<string>("");
   const [hints, setHints] = useState<string[]>([]);
   const [hintStatus, setHintStatus] = useState<HintStatus>("idle");
 
@@ -27,10 +27,7 @@ export default function AIHintPanel({ code, language }: AIHintPanelProps) {
       setHintStatus("complete");
       return;
     }
-    if (hintLevel > 3) {
-      setHintStatus("complete");
-      return;
-    }
+
     try {
       setHintStatus("loading");
       const hint = await getAIHint({
@@ -64,8 +61,11 @@ export default function AIHintPanel({ code, language }: AIHintPanelProps) {
           placeholder="Paste your coding problem here..."
           value={problem}
           maxLength={10000}
+          disabled={isLoading}
           onChange={(e) => {
             setProblem(e.target.value);
+            setHints([]);
+            setHintStatus("idle");
           }}
         ></textarea>
         <h5>AI Coding Assistant</h5>
